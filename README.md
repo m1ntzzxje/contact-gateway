@@ -78,6 +78,12 @@ Sau khi khởi chạy hệ thống (Phương án A hoặc B), bạn có thể tr
 
 ## 🚀 4. Hướng Dẫn Vận Hành Toàn Bộ Chương Trình (Step-by-Step)
 
+#### **Bước 0: Cấu hình môi trường (.env)**
+Sao chép file mẫu `.env.example` thành `.env` và điền các thông số thực tế (nếu có):
+```powershell
+copy .env.example .env
+```
+
 ### 📦 CHẠY PHƯƠNG ÁN B (Khuyên dùng - Tiện lợi, Full Docker khép kín)
 
 Trước khi chạy, hãy mở CMD/PowerShell tại thư mục contact-gateway và thực hiện:
