@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Gateway — Message Audit Log</title>
+    <link rel="stylesheet" href="/css/inbox.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>
+            Message Audit Log
+            <span id="unread-badge" class="badge-new" style="display:none;">0 new</span>
+        </h1>
+        <div class="header-right">
+            <span id="last-updated"></span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="/dashboard.html" class="nav-btn" style="display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Security Dashboard
+        </a>
+        <a href="/inbox.html" class="nav-btn active" style="display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                <path
+                    d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                </path>
+            </svg>
+            Message Audit Log
+        </a>
+        <a href="/users.html" id="nav-users" class="nav-btn" style="display:none; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Operator Management
+        </a>
+    </nav>
+
+    <!-- Clean Inbox vs Threat Ledger Toggle -->
+    <div class="inbox-toggle-container"
+        style="display:flex; gap:8px; margin-bottom:20px; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:12px; padding:4px; width:fit-content;">
+        <button class="toggle-tab active" id="toggle-allowed" onclick="switchInboxStatus('allowed')"
+            style="background:rgba(88,166,255,0.08); border:1px solid rgba(88,166,255,0.15); color:var(--blue); padding:8px 18px; border-radius:9px; font-weight:600; font-size:0.82rem; cursor:pointer; outline:none; transition:all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            Clean Inbox (Allowed)
+        </button>
+        <button class="toggle-tab" id="toggle-blocked" onclick="switchInboxStatus('blocked')"
+            style="background:transparent; border:1px solid transparent; color:var(--muted); padding:8px 18px; border-radius:9px; font-weight:600; font-size:0.82rem; cursor:pointer; outline:none; transition:all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                </path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Threat Ledger (Blocked)
+        </button>
+    </div>
+
+    <!-- Toolbar: Tabs + Filter -->
+    <div class="toolbar">
+        <div class="tabs" id="site-tabs">
+            <button class="tab-btn active" data-site="All" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="9"></rect>
+                    <rect x="14" y="3" width="7" height="5"></rect>
+                    <rect x="14" y="12" width="7" height="9"></rect>
+                    <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+                All Sites
+            </button>
+            <button class="tab-btn" data-site="SiteAlpha" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                TechNova
+            </button>
+            <button class="tab-btn" data-site="SiteBeta" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Lumière
+            </button>
+            <button class="tab-btn" data-site="SiteGamma" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+                Azure Escapes
+            </button>
+        </div>
+        <div class="filter-group">
+            <button class="filter-btn" id="btn-filter-unread" onclick="toggleUnreadFilter()"
+                style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="1"></circle>
+                </svg>
+                Unread only
+            </button>
+        </div>
+    </div>
+
+    <!-- Two-pane -->
+    <div class="pane-container">
+        <!-- List -->
+        <div class="pane-list" id="pane-list">
+            <div class="pane-list-header">
+                <span id="list-count">—</span>
+                <span>Messages</span>
+            </div>
+            <div class="list-empty">Loading...</div>
+        </div>
+
+        <!-- Detail -->
+        <div class="pane-detail" id="pane-detail">
+            <div class="detail-empty">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;">
+                    <path d="M22 12h-6l-2 3h-4l-2-3H2"></path>
+                    <path
+                        d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                    </path>
+                </svg>
+                <p>Select a payload to inspect</p>
+                <small>Logged messages that passed all security filters</small>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/inbox.js"></script>
+</body>
+
+</html>

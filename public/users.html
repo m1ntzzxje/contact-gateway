@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Gateway — Operator Management</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        /* CSS Bố cục hai khung Side-by-Side */
+        .workspace {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        @media(max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pane-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .pane-card h3 {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label,
+        .form-group .form-group-label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--blue);
+            outline: none;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 6px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .btn-action {
+            background: var(--blue);
+            border: 1px solid transparent;
+            color: #0d1117;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-action:hover {
+            background: #79b8ff;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        .btn-tbl {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-tbl.edit {
+            color: var(--blue);
+        }
+
+        .btn-tbl.edit:hover {
+            border-color: var(--blue);
+            background: rgba(88, 166, 255, 0.1);
+        }
+
+        .btn-tbl.delete {
+            color: var(--red);
+            margin-left: 5px;
+        }
+
+        .btn-tbl.delete:hover {
+            border-color: var(--red);
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-badge.super {
+            background: rgba(188, 140, 255, 0.15);
+            color: var(--purple);
+            border: 1px solid rgba(188, 140, 255, 0.3);
+        }
+
+        .role-badge.operator {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--yellow);
+            border: 1px solid rgba(210, 153, 34, 0.3);
+        }
+
+        .site-capsule {
+            display: inline-block;
+            background: #21262d;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            font-size: 0.72rem;
+            margin-right: 4px;
+            margin-bottom: 2px;
+            color: var(--text);
+        }
+
+        .site-capsule.all {
+            background: rgba(63, 185, 80, 0.1);
+            color: var(--green);
+            border-color: rgba(63, 185, 80, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            color: var(--red);
+            font-size: 0.78rem;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1><span class="dot"></span> Contact Gateway — Operator Management</h1>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span id="last-updated">Updating...</span>
+            <button class="btn-logout" id="logoutBtn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="/dashboard.html" class="nav-btn" style="display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Security Dashboard
+        </a>
+        <a href="/inbox.html" class="nav-btn" style="display:inline-flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                <path
+                    d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                </path>
+            </svg>
+            Message Audit Log
+        </a>
+        <a href="/users.html" id="nav-users" class="nav-btn active" style="display:none; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Operator Management
+        </a>
+    </nav>
+
+    <div class="workspace">
+        <!-- Cột trái: Bảng danh sách  -->
+        <div class="pane-card">
+            <h3 style="display:inline-flex; align-items:center; gap:8px;">
+                <svg width="14" height="14" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                Active System Accounts <span id="user-count"
+                    style="font-size:0.75rem;color:var(--muted);margin-left:6px;">0 accounts</span>
+            </h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Assigned Sites</th>
+                        <th>Created At</th>
+                        <th style="text-align:right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="user-table-body">
+                    <tr>
+                        <td colspan="5" style="color:var(--muted);text-align:center">Loading accounts...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cột phải: Form biên tập động -->
+        <div class="pane-card">
+            <h3 id="form-title" style="display:inline-flex; align-items:center; gap:8px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                Add New Operator
+            </h3>
+            <div class="alert-error" id="form-error">Error placing user</div>
+            <form id="userForm">
+                <input type="hidden" id="edit-id" value="">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="E.g., operator_alpha" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="pass-label" for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                    <small id="pass-hint"
+                        style="font-size:0.68rem;color:var(--muted);margin-top:4px;display:none;">Leave blank to keep
+                        current password.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">System Role</label>
+                    <select id="role" onchange="toggleRoleUI()">
+                        <option value="siteadmin" selected>siteadmin (Operator)</option>
+                        <option value="superadmin">superadmin (Super Admin)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="sites-field-group">
+                    <span class="form-group-label">Assigned Sites Access</span>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assignedSites" value="SiteAlpha">
+                            <span>SiteAlpha (TechNova)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assignedSites" value="SiteBeta">
+                            <span>SiteBeta (Lumière)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assignedSites" value="SiteGamma">
+                            <span>SiteGamma (Azure Escapes)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-action" type="submit" id="btnSubmit">Create Account</button>
+                <button class="btn-cancel" type="button" id="btnCancel" onclick="resetForm()"
+                    style="display:none;">Cancel Edit</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/users.js"></script>
+</body>
+
+</html>

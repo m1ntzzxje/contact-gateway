@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # 1. MongoDB Database
+  mongodb:
+    image: mongo:6.0
+    container_name: contact-gateway-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: always
+
+  # 2. Redis Cache (for firewall bans & rate limiting)
+  redis:
+    image: redis:7.0-alpine
+    container_name: contact-gateway-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # 3. Node.js Application
+  app:
+    build: .
+    container_name: contact-gateway-app
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:27017/contact_gateway
+      - REDIS_URI=redis://redis:6379
+      # Inherit and override key environment variables
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-securepass123}
+      - JWT_SECRET=${JWT_SECRET:-gateway_super_secret_jwt_key_2026}
+      - SITE_ALPHA_KEY=${SITE_ALPHA_KEY:-key-site-alpha}
+      - SITE_BETA_KEY=${SITE_BETA_KEY:-key-site-beta}
+      - SITE_GAMMA_KEY=${SITE_GAMMA_KEY:-key-site-gamma}
+      - ALLOWED_ORIGINS=http://localhost:5000,http://127.0.0.1:5000,http://localhost,http://127.0.0.1
+      - WHITELIST_IPS=::1,127.0.0.1,localhost,waf
+      - DB_ENCRYPTION_KEY=${DB_ENCRYPTION_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+      - SYSLOG_PORT=${SYSLOG_PORT:-5514}
+      - ALPHA_ROUTE_TYPE=${ALPHA_ROUTE_TYPE}
+      - ALPHA_WEBHOOK_URL=${ALPHA_WEBHOOK_URL}
+      - BETA_ROUTE_TYPE=${BETA_ROUTE_TYPE}
+      - BETA_FORWARD_EMAIL=${BETA_FORWARD_EMAIL}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - GAMMA_ROUTE_TYPE=${GAMMA_ROUTE_TYPE}
+      - GAMMA_CHAT_ID=${GAMMA_CHAT_ID}
+    depends_on:
+      - mongodb
+      - redis
+    restart: always
+
+  # 4. ModSecurity Web Application Firewall
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: contact-gateway-waf-full
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/modsec-custom.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+    # ─── ĐƯỜNG DẪN TIẾP CẬN ──────────────────────────────────────────
+    # Lựa chọn B1: Ẩn IP Gốc hoàn toàn (Zero Origin Exposure), không cho port ra ngoài:
+    # ports: []
+    # Lựa chọn B2: Chạy Staging / test offline không qua Tunnel (mở cổng 80 ra máy host):
+    ports:
+      - "80:8080"
+    environment:
+      # Proxy all traffic to the containerized app service
+      - BACKEND=http://app:5000
+      - EXECUTING_RULE_ENGINE=On
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      # Gửi WAF logs sang container Node.js (app) qua Syslog UDP
+      - ACCESSLOG=syslog:server=app:5514,tag=nginx_access
+      - ERRORLOG=syslog:server=app:5514,tag=nginx_error
+    depends_on:
+      - app
+    restart: always
+
+  # 5. Cloudflare Tunnel (Zero Origin Exposure - Tự động nạp token từ file .env)
+  # tunnel:
+  #   image: cloudflare/cloudflared:latest
+  #   container_name: contact-gateway-tunnel
+  #   command: tunnel --no-autoupdate run
+  #   environment:
+  #     - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+  #   depends_on:
+  #     - waf
+  #   restart: always
+
+volumes:
+  mongo-data:

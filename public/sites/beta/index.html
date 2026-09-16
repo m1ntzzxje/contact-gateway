@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumière — Premium Organic Cosmetics & Telemetry</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SRI is omitted because Cloudflare Turnstile's api.js is a dynamic bootstrap script that changes frequently. Hardcoding an integrity hash would break the widget on updates. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" crossorigin="anonymous" async defer></script>
+</head>
+
+<body>
+  <!-- Elegant Champagne Glowing Orbs -->
+  <div class="glow-orb-top"></div>
+  <div class="glow-orb-bottom"></div>
+
+  <nav>
+    <div class="logo">Lumière</div>
+    <div class="nav-links">
+      <a href="#skincare">Skincare</a>
+      <a href="#makeup">Makeup</a>
+      <a href="#about">Our Story</a>
+      <a href="#contact">Consultation</a>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Book
+      Consultation</button>
+  </nav>
+
+  <section class="hero">
+    <h1>Radiance Redefined</h1>
+    <p>Discover our award-winning organic skincare collection. Clinically tested botanical extracts monitored under
+      active temperature-control supply intelligence to nourish, protect, and illuminate your skin.</p>
+    <div class="hero-btns">
+      <button class="btn-primary"
+        onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Beauty Concierge</button>
+      <button class="btn-secondary"
+        onclick="document.getElementById('skincare').scrollIntoView({behavior:'smooth'})">Shop Collection</button>
+    </div>
+
+    <!-- Trust badges — on-brand for luxury cosmetics -->
+    <div class="trust-badges">
+      <div class="trust-badge-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22C12 22 20 18 20 12C20 6.5 16 2 12 2C8 2 4 6.5 4 12C4 18 12 22 12 22Z" />
+          <path d="M12 2V22" />
+          <path d="M12 14C10 12 6 11 6 9" />
+          <path d="M12 10C14 8 16 7 16 5" />
+        </svg>
+        <span>Certified Organic</span>
+      </div>
+      <div class="trust-badge-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span>Cruelty-Free</span>
+      </div>
+      <div class="trust-badge-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <span>Dermatologist Tested</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section" id="about">
+    <div class="about-container glass">
+      <div class="about-content">
+        <h2>The Art of Pure Beauty</h2>
+        <p>Lumière was born from a simple philosophy: beauty should be pure, potent, and respectful of nature. Since our
+          founding in Paris, we have sourced the finest organic ingredients from sustainable farms worldwide.</p>
+        <p>Our expert botanists and dermatologists blend ancient apothecary traditions with cutting-edge science to
+          create formulations that transform your skin from within. Experience the luxury of conscious beauty.</p>
+        <div class="about-images">
+          <div class="about-img img-card">
+            <img src="assets/botanical_extracts.png" alt="Botanical Extracts" />
+            <div class="about-img-label">Botanical Extracts</div>
+          </div>
+          <div class="about-img img-card">
+            <img src="assets/lab_innovation.png" alt="Lab Innovation" />
+            <div class="about-img-label">Lab Innovation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="features">
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22C12 22 20 18 20 12C20 6.5 16 2 12 2C8 2 4 6.5 4 12C4 18 12 22 12 22Z"></path>
+        <path d="M12 2V22"></path>
+        <path d="M12 18C14 16 18 15 18 13"></path>
+        <path d="M12 14C10 12 6 11 6 9"></path>
+        <path d="M12 10C14 8 16 7 16 5"></path>
+      </svg>
+      <h3>Organic Ingredients</h3>
+      <p>100% natural, ethically sourced botanicals free from parabens and sulfates.</p>
+    </div>
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+        </path>
+      </svg>
+      <h3>Cruelty-Free</h3>
+      <p>We love animals. Our products are never tested on animals and are Leaping Bunny certified.</p>
+    </div>
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+        </polygon>
+      </svg>
+      <h3>Dermatologist Tested</h3>
+      <p>Clinically proven formulas suitable for even the most sensitive skin types.</p>
+    </div>
+  </div>
+
+  <section class="products-section" id="skincare">
+    <h2 class="section-title">Prestige Skincare</h2>
+    <p class="section-subtitle">Botanical power meeting cutting-edge advanced dermatology.</p>
+    <div class="products-grid">
+      <div class="cosmetic-card glass">
+        <div class="card-image-box">
+          <img src="assets/botanical_extracts.png" alt="L'Élixir Serum" />
+        </div>
+        <div class="card-info">
+          <h4>L'Élixir Serum</h4>
+          <span class="price">$145</span>
+          <p>An advanced formulation of cell-renewing botanical extracts to reverse aging signs and restore deep natural
+            radiance.</p>
+          <button class="add-to-cart"
+            onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Request Samples</button>
+        </div>
+      </div>
+      <div class="cosmetic-card glass">
+        <div class="card-image-box">
+          <img src="assets/lab_innovation.png" alt="Crème de la Nuit" />
+        </div>
+        <div class="card-info">
+          <h4>Crème de la Nuit</h4>
+          <span class="price">$165</span>
+          <p>Rich overnight recovery balm packing pure organic ceramides to nourish skin and lock deep, lasting
+            moisture.</p>
+          <button class="add-to-cart"
+            onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Request Samples</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-section" id="makeup">
+    <h2 class="section-title">Prestige Makeup</h2>
+    <p class="section-subtitle">Weightless luxury formulas for a seamless, radiant glow.</p>
+    <div class="products-grid">
+      <div class="cosmetic-card glass">
+        <div class="card-image-box">
+          <img src="assets/botanical_extracts.png" alt="Radiant Silk Foundation" />
+        </div>
+        <div class="card-info">
+          <h4>Radiant Silk Foundation</h4>
+          <span class="price">$85</span>
+          <p>Weightless serum foundation that blends seamlessly, nourishing skin while providing dynamic medium
+            coverage.</p>
+          <button class="add-to-cart"
+            onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Request Samples</button>
+        </div>
+      </div>
+      <div class="cosmetic-card glass">
+        <div class="card-image-box">
+          <img src="assets/lab_innovation.png" alt="Le Marc Lip Glow" />
+        </div>
+        <div class="card-info">
+          <h4>Le Marc Lip Glow</h4>
+          <span class="price">$48</span>
+          <p>Infused with precious rose oils to hydrate and flush lips with a healthy, satiny natural glow.</p>
+          <button class="add-to-cart"
+            onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Request Samples</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <div class="contact-box glass">
+      <h2>Beauty Concierge</h2>
+      <p class="sub">Request a personalized skincare consultation secured by Turnstile.</p>
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="E.g., Victoria Sterling" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="victoria@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="message">Skin Type & Concerns</label>
+          <textarea id="message" placeholder="Tell us about your skin to receive tailored advice..."
+            required></textarea>
+        </div>
+        <!-- Honeypot Trash Traps -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" name="phone" tabindex="-1" autocomplete="off" />
+          <label for="website">Website URL</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          <label for="fax">Fax Number</label>
+          <input type="text" id="fax" name="fax" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+        <button class="submit-btn" type="submit" id="submitBtn">Submit Secure Request</button>
+        <div id="status-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>© 2026 Lumière Cosmetics. All rights reserved.</footer>
+  <div class="site-tag">Site: Beta</div>
+
+  <script src="/js/fingerprint.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

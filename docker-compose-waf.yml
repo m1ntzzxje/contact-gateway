@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: contact-gateway-waf
+    ports:
+      - "80:8080"
+    environment:
+      # Proxy all traffic to the Node.js application running on the host machine (port 5000)
+      - BACKEND=http://host.docker.internal:5000
+      
+      # Turn on the ModSecurity rule engine (On = block attacks, DetectionOnly = only log)
+      - EXECUTING_RULE_ENGINE=On
+      
+      # Paranoia Level: 1 (recommended baseline, low false positives), up to 4
+      - PARANOIA=1
+      
+      # Anomaly scores thresholds
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      
+      # Gửi logs WAF qua Syslog về ứng dụng Node.js chạy ở máy Host (Windows)
+      - ACCESSLOG=syslog:server=host.docker.internal:5514,tag=nginx_access
+      - ERRORLOG=syslog:server=host.docker.internal:5514,tag=nginx_error
+    
+    # Map host.docker.internal to host-gateway so Nginx can communicate with host port 5000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    restart: always

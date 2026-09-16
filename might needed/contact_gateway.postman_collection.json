@@ -1,0 +1,973 @@
+{
+    "info": {
+        "_postman_id": "5ffd246b-4b06-4e50-8bb3-0dea55fb59c8",
+        "name": "Contact Gateway - Enterprise Security Suite",
+        "description": "Bộ sưu tập Postman nâng cấp toàn diện dùng để chạy thử và trình diễn tất cả các tính năng bảo mật đa tầng của Contact Gateway: từ Xác thực, Chặn Spam, Chặn Bot ở ứng dụng (Port 5000), đến ngăn chặn spam qua residential proxy bằng Vân tay thiết bị lai, phân quyền bảo mật Multi-Tenancy và năng lực quản trị Operator động bậc cao.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. BẢO MẬT & XÁC THỰC ỨNG DỤNG (Port 5000)",
+            "description": "Thư mục kiểm thử tầng Logic ứng dụng bao gồm: Xác thực API Key, lọc HTML XSS, bẫy Honeypot ẩn, kiểm tra DNS MX thực tế, và giới hạn tần suất gửi.",
+            "item": [
+                {
+                    "name": "1.1 [Thành công] Người thật gửi form",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Dương Ngô Nhật Minh\",\n    \"email\": \"m1ntzzcs@gmail.com\",\n    \"message\": \"Xin chào, đây là tin nhắn hợp lệ từ người thật gửi trực tiếp đến app!\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.2 [Bị chặn] Chứa từ khóa khóa Spam",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Spammer\",\n    \"email\": \"spam@gmail.com\",\n    \"message\": \"Buy cheap bitcoin and crypto now! Fast money!\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.3 [Bị chặn] Email không tồn tại (DNS MX Failed)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Test Email\",\n    \"email\": \"invalid-user@domain-khong-bao-gio-co-that-xyz-123.com\",\n    \"message\": \"Kiểm tra tính năng xác thực máy chủ nhận thư DNS MX cực mạnh.\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.4 [Bị chặn] Điền trường ẩn (Honeypot Trap)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Bot Honeypot\",\n    \"email\": \"bot@gmail.com\",\n    \"message\": \"I filled the hidden phone field!\",\n    \"phone\": \"123456789\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.5 [Bị chặn] Thiếu Token CAPTCHA",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"No Captcha User\",\n    \"email\": \"user@gmail.com\",\n    \"message\": \"I forgot to solve captcha!\",\n    \"_load_time\": {{_current_timestamp}}\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.6 [Bị chặn] Sai API Key",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-sai-bep-nhe"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@gmail.com\",\n    \"message\": \"I am using wrong api key.\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.7 [Bị chặn] Spam chèn quá nhiều Link (>3 Links)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Link Spammer\",\n    \"email\": \"spammer@gmail.com\",\n    \"message\": \"Visit my spam links immediately: http://test1.com, http://test2.com, http://test3.com, http://test4.com\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.8 [Bị chặn] Gửi quá nhanh (Bot Velocity)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Fast Bot\",\n    \"email\": \"bot@gmail.com\",\n    \"message\": \"I am submitting form within 2 seconds of loading!\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.9 [Thành công] Test XSS (Sanitize HTML)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Hacker XSS\",\n    \"email\": \"hacker@gmail.com\",\n    \"message\": \"<script>alert('xss')</script>Hello, <a href='#' onclick='malicious()'>Click here</a>!\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "1.10 [Vân tay] Spam chặn Proxy Residential (Gọi liên tục 4 lần sẽ bị BAN)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Proxy Spammer Bot\",\n    \"email\": \"spambot@gmail.com\",\n    \"message\": \"Gửi tin nhắn spam đổi IP liên tiếp nhưng giữ nguyên một vân tay trình duyệt.\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\",\n    \"_client_fingerprint\": \"abc999f8\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        },
+                        "description": "Để kiểm chứng cơ chế Firewall vân tay trình duyệt: Bạn hãy bấm gửi liên tục request này 4 lần. Ngay khi bấm lần thứ 4, server sẽ ngay lập tức trả về lỗi '403 Forbidden' do nhận diện được cùng vân tay thiết bị abc999f8 cố tình đi vòng qua IP để spam."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "2. PHÒNG THỦ BIÊN WAF & DECEPTION VĨ ĐẠI (Port 80 & Bẫy)",
+            "description": "Thư mục cực kỳ ấn tượng trình diễn an ninh đa lớp chủ động: Tấn công lọc qua ModSecurity biên (Port 80) tự đồng bộ qua Syslog UDP, bẫy Honeypot giam giữ khóa IP Attacker thời gian thực.",
+            "item": [
+                {
+                    "name": "2.1 WAF: Clean Request gửi xuyên qua WAF thành công",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Người Dùng WAF\",\n    \"email\": \"nguoidung@gmail.com\",\n    \"message\": \"Tin nhắn sạch sẽ gửi qua WAF biên cổng 80.\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{waf_url}}/api/contact",
+                            "host": [
+                                "{{waf_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.2 WAF: Tấn công XSS (Bị ModSecurity chặn & Báo cáo Telegram)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Attacker\",\n    \"email\": \"attacker-xss@gmail.com\",\n    \"message\": \"<script src='http://evil.com/payload.js'></script>\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{waf_url}}/api/contact",
+                            "host": [
+                                "{{waf_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.3 WAF: Tấn công SQL Injection (Bị ModSecurity chặn & Báo cáo Telegram)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"SQL Injector\",\n    \"email\": \"db-hacker@gmail.com\",\n    \"message\": \"' UNION SELECT username, password FROM users --\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{waf_url}}/api/contact",
+                            "host": [
+                                "{{waf_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.4 DECEPTION: Quét bắt bẫy nhạy cảm /.env (Bị BAN ngay lập tức!)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "192.0.2.14",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/.env",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                ".env"
+                            ]
+                        },
+                        "description": "Mô phỏng Hacker/Bot sử dụng scanner để quét các file cấu hình nhạy cảm. Hệ thống bẫy Honeypot sẽ khóa (BAN) IP này ngay lập tức trong 24 giờ và hiển thị cảnh báo lên Dashboard."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.5 DECEPTION: Kiểm chứng IP bị khống chế cứng sau khi trúng bẫy",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "192.0.2.14",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Attacker Bị Ban\",\n    \"email\": \"banned@gmail.com\",\n    \"message\": \"Tôi cố gửi tin nhắn sau khi đã trúng bẫy scan .env\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        },
+                        "description": "Sau khi chạy Request 2.4, IP của anh đã nằm trong danh sách đen của Firewall. Gửi lại request này sẽ ngay lập tức nhận mã 403 Forbidden kèm lý do 'Honeypot Triggered' do cơ chế bộ nhớ đệm chống xâm nhập khóa cứng IP."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.6 WAF: Tấn công Path Traversal (../../etc/passwd)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Path Attacker\",\n    \"email\": \"attacker-path@gmail.com\",\n    \"message\": \"../../../etc/passwd\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{waf_url}}/api/contact",
+                            "host": [
+                                "{{waf_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        },
+                        "description": "Gửi payload Path Traversal qua cổng 80 của ModSecurity WAF. Kết quả mong đợi: Bị WAF chặn đứng (403 Forbidden)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.7 WAF: Tấn công Shellshock / OS Command Injection",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Command Attacker\",\n    \"email\": \"attacker-cmd@gmail.com\",\n    \"message\": \"; rm -rf /bin ;\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{waf_url}}/api/contact",
+                            "host": [
+                                "{{waf_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        },
+                        "description": "Gửi payload Command Injection qua cổng 80 của ModSecurity WAF. Kết quả mong đợi: Bị WAF chặn đứng (403 Forbidden)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.8 DECEPTION: Quét bẫy nhạy cảm /wp-admin (Bị BAN ngay lập tức!)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "192.0.2.15",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/wp-admin",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "wp-admin"
+                            ]
+                        },
+                        "description": "Mô phỏng Hacker/Bot sử dụng scanner để quét đường dẫn quản trị WordPress nhạy cảm /wp-admin. Hệ thống bẫy Honeypot sẽ khóa (BAN) IP này ngay lập tức trong 24 giờ và hiển thị cảnh báo lên Dashboard."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "2.9 DECEPTION: Kiểm chứng IP bị khống chế sau khi quét /wp-admin",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "x-api-key",
+                                "value": "key-site-alpha"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "192.0.2.15",
+                                "description": "Giả lập IP riêng biệt để không chặn chéo sang test case khác"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Attacker Bị Ban wp-admin\",\n    \"email\": \"banned-wp@gmail.com\",\n    \"message\": \"Tôi cố gửi tin nhắn sau khi đã quét /wp-admin\",\n    \"_load_time\": {{_current_timestamp}},\n    \"cf-turnstile-response\": \"1x00000000000000000000AA\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/contact",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "contact"
+                            ]
+                        },
+                        "description": "Sau khi chạy Request 2.8, IP client đã nằm trong danh sách đen. Gửi lại request này sẽ ngay lập tức nhận mã 403."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "3. PHÂN QUYỀN ĐA SITE & QUẢN TRỊ OPERATOR ĐỘNG (Multi-Tenancy)",
+            "description": "Kiểm thử hệ thống bảo mật Multi-Tenancy (Phân tách dữ liệu các trang) và tính năng quản trị tài khoản Operator động trực tiếp trên DB.",
+            "item": [
+                {
+                    "name": "3.2 Đăng nhập Operator Alpha (Chỉ coi quản Site Alpha)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"admin_alpha\",\n    \"password\": \"alpha123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/auth/login",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Đăng nhập bằng tài khoản Site admin đại diện cho SiteAlpha."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.4 [Quyền Operator] Xem tin nhắn Site được giao (Thành công 200)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/messages?site=SiteAlpha",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "messages"
+                            ],
+                            "query": [
+                                {
+                                    "key": "site",
+                                    "value": "SiteAlpha"
+                                }
+                            ]
+                        },
+                        "description": "LƯU Ý: Đăng nhập tài khoản Operator Alpha (Request 3.2) trước khi chạy cái này. Trả về mã 200 kèm danh sách tin nhắn Alpha được tự động giải mã PII."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.5 [Lỗi Phân Quyền] Operator cố gắng xem tin nhắn của Site khác (Bị chặn 403)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/messages?site=SiteBeta",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "messages"
+                            ],
+                            "query": [
+                                {
+                                    "key": "site",
+                                    "value": "SiteBeta"
+                                }
+                            ]
+                        },
+                        "description": "LƯU Ý: Đột nhập xem tin nhắn SiteBeta dưới tài khoản Operator Alpha. Kết quả mong đợi là bị trả về lỗi: 403 Forbidden do vi phạm phân quyền chéo."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.7 [Lỗi Phân Quyền] Operator cố lấy danh sách tài khoản (Bị chặn 403)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/api/admin/users",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users"
+                            ]
+                        },
+                        "description": "LƯU Ý: Đăng nhập bằng Operator Alpha/Beta rồi chạy request này. Bạn sẽ bị chặn 403 Forbidden kèm lý do: 'Access denied: Only superadmin can manage operator accounts.'"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.1 Đăng nhập Superadmin (Có toàn quyền)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"bce655991c0a5e9f6!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/auth/login",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Đăng nhập bằng tài khoản Superadmin tối cao. Sau khi chạy, Token Cookie sẽ được lưu trữ tự động trong Postman để cung cấp thông tin cho các tác vụ bên dưới."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.6 [Quyền Superadmin] Quản trị - Gọi lấy danh sách toàn bộ Operator (200 OK)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{app_url}}/api/admin/users",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users"
+                            ]
+                        },
+                        "description": "LƯU Ý: Đăng nhập Superadmin (3.1) rồi chạy request này. Server trả về danh sách đầy đủ tất cả tài khoản quản trị (đã loại trừ trường mật khẩu)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.8 [Quyền Superadmin] Tạo Dynamic Operator mới (POST)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"dynamic_operator_gamma\",\n    \"password\": \"gamma999\",\n    \"role\": \"siteadmin\",\n    \"assignedSites\": [\"SiteGamma\"]\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/api/admin/users",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users"
+                            ]
+                        },
+                        "description": "LƯU Ý: Đăng nhập Superadmin trước rồi gọi API này để tạo một Operator quản lý riêng SiteGamma trực tuyến trên DB."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "3.3 Đăng nhập Operator Beta (Chỉ coi quản Site Beta)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Test-IP",
+                                "value": "{{$randomIP}}",
+                                "description": "Tự động sinh IP ngẫu nhiên để tránh trùng lặp/rate-limit giữa các lượt test"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"admin_beta\",\n    \"password\": \"beta123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{app_url}}/auth/login",
+                            "host": [
+                                "{{app_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Đăng nhập bằng tài khoản Site admin đại diện cho SiteBeta."
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    "// Mặc định tạo timestamp hợp lệ (cách đây 10s) để qua vòng bot velocity",
+                    "pm.variables.set('_current_timestamp', Math.floor(Date.now() / 1000) - 10);",
+                    "",
+                    "// Riêng với test case Bot Velocity (1.8), ta set timestamp bằng đúng thời gian hiện tại",
+                    "if (pm.info.requestName.includes(\"1.8\")) {",
+                    "    pm.variables.set('_current_timestamp', Math.floor(Date.now() / 1000));",
+                    "}",
+                    "",
+                    "// Sinh ngẫu nhiên IP từ các dải DNS Cloudflare/Google tuyệt đối an toàn khỏi Geoblocking (US/AU)",
+                    "const prefixes = [\"8.8.8.\", \"1.1.1.\"];",
+                    "const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];",
+                    "const lastOctet = Math.floor(Math.random() * 253) + 1;",
+                    "const safeIp = `${prefix}${lastOctet}`;",
+                    "pm.variables.set(\"safe_test_ip\", safeIp);"
+                ]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "app_url",
+            "value": "http://localhost:5000",
+            "type": "string"
+        },
+        {
+            "key": "waf_url",
+            "value": "http://localhost:80",
+            "type": "string"
+        }
+    ]
+}

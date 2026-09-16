@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure Escapes — Luxury Travel</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SRI is omitted because Cloudflare Turnstile's api.js is a dynamic bootstrap script that changes frequently. Hardcoding an integrity hash would break the widget on updates. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" crossorigin="anonymous" async defer></script>
+</head>
+
+<body>
+
+  <nav>
+    <div class="logo">Azure Escapes</div>
+    <div class="nav-links">
+      <a href="#destinations">Destinations</a>
+      <a href="#villas">Villas</a>
+      <a href="#about">Experiences</a>
+      <a href="#contact">Bookings</a>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Plan Your
+      Trip</button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-info">
+        <div class="hero-badge">Summer Getaways 2026</div>
+        <h1>Escape to<br /><span>Paradise</span></h1>
+        <p>Curated luxury travel experiences to the world's most breathtaking destinations. Leave the ordinary behind.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-primary"
+            onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start Planning</button>
+          <button class="btn-secondary"
+            onclick="document.getElementById('destinations').scrollIntoView({behavior:'smooth'})">View
+            Destinations</button>
+        </div>
+
+        <!-- Destination stats strip — matches page tone -->
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stats-value">50+</div>
+            <div class="hero-stats-label">Destinations</div>
+          </div>
+          <div>
+            <div class="hero-stats-value">2,000+</div>
+            <div class="hero-stats-label">VIP Guests</div>
+          </div>
+          <div>
+            <div class="hero-stats-value">24/7</div>
+            <div class="hero-stats-label">Concierge</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proper hero image using existing CSS class -->
+      <div class="hero-visual">
+        <div class="visual-frame">
+          <img src="assets/resort_bg.png" alt="Luxury Resort Paradise" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section" id="about">
+    <div class="about-container glass">
+      <div class="about-content">
+        <h2>Journey Beyond the Ordinary</h2>
+        <p>Azure Escapes is a premier luxury travel agency specializing in creating bespoke, once-in-a-lifetime
+          journeys. We believe travel is an art form—one that requires meticulous attention to detail and a passion for
+          the extraordinary.</p>
+        <p>From chartered yachts navigating the Mediterranean to secluded rainforest eco-lodges, our team of global
+          experts unlocks doors to experiences that are inaccessible to the general public.</p>
+        <div class="about-perks">
+          <div class="perk">Global Network</div>
+          <div class="perk">VIP Access</div>
+          <div class="perk">Curated Dining</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="features">
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+      <h3>Private Villas</h3>
+      <p>Exclusive access to secluded oceanfront properties and mountain retreats.</p>
+    </div>
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+      </svg>
+      <h3>Curated Itineraries</h3>
+      <p>Personalized travel plans tailored to your unique preferences and style.</p>
+    </div>
+    <div class="feature-card glass">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+      <h3>24/7 Concierge</h3>
+      <p>Dedicated support during your entire journey to ensure seamless travel.</p>
+    </div>
+  </div>
+
+  <section class="escapes-section" id="destinations">
+    <div class="section-title">
+      <h2>Curated Destinations</h2>
+      <p>Handpicked ultra-luxury retreats across the globe.</p>
+    </div>
+    <div class="escapes-grid">
+      <div class="escape-card glass">
+        <div class="card-header-badge">Greece</div>
+        <div class="escape-info">
+          <span class="escape-price">From $2,400 / night</span>
+          <h3>Santorini Cliffside</h3>
+          <p>Overlooking the breathtaking Aegean Sea, featuring a private volcanic infinity pool and dedicated open-air
+            dining terrace.</p>
+          <button class="card-action-btn" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+            Request Charter &rarr;</button>
+        </div>
+      </div>
+      <div class="escape-card glass">
+        <div class="card-header-badge">Japan</div>
+        <div class="escape-info">
+          <span class="escape-price">From $3,100 / night</span>
+          <h3>Kyoto Forest Pavilion</h3>
+          <p>Traditional timber artisan architectural masterwork nestled quietly inside pristine Kyoto bamboo forests
+            with natural hot springs.</p>
+          <button class="card-action-btn" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+            Request Charter &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="escapes-section" id="villas">
+    <div class="section-title">
+      <h2>Ultra-Exclusive Villas</h2>
+      <p>Privacy redefined. Elite estates for private lease.</p>
+    </div>
+    <div class="escapes-grid">
+      <div class="escape-card glass">
+        <div class="card-header-badge">Amalfi Coast, Italy</div>
+        <div class="escape-info">
+          <span class="escape-price">From $5,800 / night</span>
+          <h3>Villa d'Amalfi</h3>
+          <p>Perched high on the private cliffs of Positano. Multi-tiered private park gardens, glass lift, and private
+            yacht dock access.</p>
+          <button class="card-action-btn" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+            Inquire &rarr;</button>
+        </div>
+      </div>
+      <div class="escape-card glass">
+        <div class="card-header-badge">French Polynesia</div>
+        <div class="escape-info">
+          <span class="escape-price">From $6,500 / night</span>
+          <h3>Bora Bora Overwater</h3>
+          <p>Spacious private overwater lagoon villas constructed of premium teak wood. Glass floors looking directly
+            into colorful reefs.</p>
+          <button class="card-action-btn" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+            Inquire &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <div class="contact-box glass">
+      <h2>Booking Inquiry</h2>
+      <p class="sub">Tell us about your dream vacation. Our travel designers will be in touch.</p>
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="E.g., Michael Smith" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="michael@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="message">Travel Plans & Preferences</label>
+          <textarea id="message" placeholder="Where would you like to go? How many guests?" required></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" name="phone" tabindex="-1" autocomplete="off" />
+          <label for="website">Website URL</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          <label for="fax">Fax Number</label>
+          <input type="text" id="fax" name="fax" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+        <button class="submit-btn" type="submit" id="submitBtn">Send Inquiry</button>
+        <div id="status-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>© 2026 Azure Escapes Travel Agency. All rights reserved.</footer>
+  <div class="site-tag">Site: Gamma</div>
+
+  <script src="/js/fingerprint.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>
