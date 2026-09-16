@@ -7,6 +7,68 @@ Hệ thống **Contact Gateway** là giải pháp trung gian lớp biên bảo m
 
 Hệ thống cung cấp cơ chế bảo vệ đa lớp mạnh mẽ (ModSecurity WAF ở biên cản phá SQLi/XSS; Express Security Middleware cản phá Honeypot, CAPTCHA, Spam block; Redis Firewall cản phá DDoS/Rate Limit) đi kèm với giao diện giám sát Dashboards phân quyền sắc nét.
 
+## 🚀 Quick Start Guide cho người mới (Cài gì, gõ gì)
+
+### 📋 Yêu cầu phần mềm (Cần cài trước):
+1. **[Git](https://git-scm.com/)**: Dùng để tải mã nguồn dự án.
+2. **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Khuyên dùng (tự động bật Nginx WAF, Node.js, MongoDB, Redis không cần cài lẻ từng cái).
+3. **[Node.js (v18+)](https://nodejs.org/)**: Nếu muốn chạy/sửa code trực tiếp trên máy host.
+
+---
+
+### 🛠️ Các bước thực hiện (Chi tiết từng câu lệnh):
+
+#### 🔹 **CÁCH 1: Chạy bằng Docker (Nhanh nhất - Khuyên dùng)**
+
+1. **Mở Terminal / PowerShell / CMD và gõ lệnh tải code:**
+   ```bash
+   git clone https://github.com/m1ntzzxje/contact-gateway.git
+   cd contact-gateway
+   ```
+
+2. **Tạo file cấu hình môi trường `.env` từ file mẫu `.env.example`:**
+   - *Windows (CMD/PowerShell):*
+     ```cmd
+     copy .env.example .env
+     ```
+   - *Linux / macOS / Git Bash:*
+     ```bash
+     cp .env.example .env
+     ```
+
+3. **Bật toàn bộ hệ thống bằng Docker Compose:**
+   ```bash
+   docker-compose up --build -d
+   ```
+
+4. **Truy cập trên trình duyệt:**
+   - 🔑 **Trang Đăng Nhập:** [http://localhost:5000/login.html](http://localhost:5000/login.html)
+   - 📈 **Dashboard Báo Cáo:** [http://localhost:5000/dashboard.html](http://localhost:5000/dashboard.html)
+   - 🛡️ **Thông tin đăng nhập mặc định:**
+     - Username: `admin`
+     - Password: `bce655991c0a5e9f6!`
+
+---
+
+#### 🔹 **CÁCH 2: Chạy trực tiếp Node.js (Khi muốn sửa code)**
+
+1. **Clone dự án & Cài đặt thư viện:**
+   ```bash
+   git clone https://github.com/m1ntzzxje/contact-gateway.git
+   cd contact-gateway
+   npm install
+   ```
+
+2. **Tạo file `.env`:**
+   ```bash
+   copy .env.example .env
+   ```
+
+3. **Chạy ứng dụng Node.js:**
+   ```bash
+   npm run dev
+   ```
+
 ---
 
 ## 🗺️ 1. Mô Hình Kiến Trúc & Luồng Dữ Liệu
